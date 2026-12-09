@@ -65,8 +65,6 @@ interface CachesContract extends ImplementationContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?CacheItemPoolInterface $instance
      */
     public static function use(?CacheItemPoolInterface $instance): void;
 
