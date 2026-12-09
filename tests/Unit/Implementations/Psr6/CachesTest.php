@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Psr\Cache\CacheItemPoolInterface;
+use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
+use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr6\Caches;
 
 beforeEach(function (): void {
@@ -47,4 +49,39 @@ it('makes Discover::cache() return the instance passed to use()', function (): v
 
 it('keeps tedivm/stash buildable in allCandidates()', function (): void {
     expect(Caches::allCandidates()->get('tedivm/stash'))->toBe(Caches::candidates()->get('tedivm/stash'));
+});
+
+it('adds to the list allCandidates() already returned', function (): void {
+    $all = Caches::allCandidates();
+
+    Caches::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+});
+
+it('replaces the list allCandidates() already returned when set() is called', function (): void {
+    $all = Caches::allCandidates();
+
+    Caches::set(CandidatesCollection::create([
+        'vendor/custom' => CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+    expect($all->has('cache/array-adapter'))->toBeFalse();
+});
+
+it('reorders the list allCandidates() already returned when prefer() is called', function (): void {
+    $all = Caches::allCandidates();
+
+    Caches::prefer('cache/void-adapter');
+
+    expect(array_key_first($all->all()))->toBe('cache/void-adapter');
+});
+
+it('keeps the candidates that need configuration when set() is called', function (): void {
+    $all = Caches::allCandidates();
+
+    Caches::set(CandidatesCollection::create());
+
+    expect($all->has('symfony/cache'))->toBeTrue();
 });

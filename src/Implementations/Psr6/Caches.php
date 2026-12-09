@@ -24,6 +24,7 @@ final class Caches extends Implementation implements CachesContract
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -36,100 +37,11 @@ final class Caches extends Implementation implements CachesContract
             return self::$extendedCandidates;
         }
 
-        self::$extendedCandidates = CandidatesCollection::create();
-        self::$extendedCandidates->set(self::candidates());
+        $extendedCandidates = CandidatesCollection::create();
+        self::$extendedCandidates = $extendedCandidates;
+        self::refreshExtendedCandidates();
 
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'symfony/cache',
-            version: '^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'symfony/symfony',
-            version: '^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'laminas/laminas-cache',
-            version: '^2.8 | ^3.0 | ^4.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/filesystem-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/redis-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/predis-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/memcached-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'matthiasmullie/scrapbook',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'neos/cache',
-            version: '^4.0 | ^5.0 | ^6.0| ^7.0| ^8.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'apix/cache',
-            version: '^1.2',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/chain-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/doctrine-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/memcache-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'psx/cache',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        self::$extendedCandidates->add(CandidateEntity::create(
-            package: 'cache/mongodb-adapter',
-            version: '^1.0',
-            builder: static fn () => null,
-        ));
-
-        return self::$extendedCandidates;
+        return $extendedCandidates;
     }
 
     /**
@@ -196,6 +108,7 @@ final class Caches extends Implementation implements CachesContract
     public static function prefer(string $package): void
     {
         parent::prefer($package);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -203,6 +116,7 @@ final class Caches extends Implementation implements CachesContract
     {
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -224,5 +138,106 @@ final class Caches extends Implementation implements CachesContract
     public static function using(): ?CacheItemPoolInterface
     {
         return self::$using;
+    }
+
+    private static function refreshExtendedCandidates(): void
+    {
+        $extendedCandidates = self::$extendedCandidates;
+
+        if (! $extendedCandidates instanceof CandidatesCollection) {
+            return;
+        }
+
+        $extendedCandidates->set(self::candidates());
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'symfony/cache',
+            version: '^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'symfony/symfony',
+            version: '^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'laminas/laminas-cache',
+            version: '^2.8 | ^3.0 | ^4.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/filesystem-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/redis-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/predis-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/memcached-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'matthiasmullie/scrapbook',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'neos/cache',
+            version: '^4.0 | ^5.0 | ^6.0| ^7.0| ^8.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'apix/cache',
+            version: '^1.2',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/chain-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/doctrine-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/memcache-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'psx/cache',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
+
+        $extendedCandidates->add(CandidateEntity::create(
+            package: 'cache/mongodb-adapter',
+            version: '^1.0',
+            builder: static fn () => null,
+        ));
     }
 }
