@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Contracts\Implementations\Psr6;
 
+use Override;
 use Psr\Cache\CacheItemPoolInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\ImplementationContract;
@@ -16,6 +17,7 @@ interface CachesContract extends ImplementationContract
      *
      * @param CandidateEntity $candidate The candidate to add.
      */
+    #[Override]
     public static function add(CandidateEntity $candidate): void;
 
     /**
@@ -45,6 +47,7 @@ interface CachesContract extends ImplementationContract
      *
      * @param string $package The package to prefer.
      */
+    #[Override]
     public static function prefer(string $package): void;
 
     /**
@@ -52,6 +55,7 @@ interface CachesContract extends ImplementationContract
      *
      * @param CandidatesCollection $candidates The new candidates collection.
      */
+    #[Override]
     public static function set(CandidatesCollection $candidates): void;
 
     /**

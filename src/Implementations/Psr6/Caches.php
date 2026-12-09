@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr6;
 
+use Override;
 use Psr\Cache\CacheItemPoolInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr6\CachesContract;
@@ -19,6 +20,7 @@ final class Caches extends Implementation implements CachesContract
 
     private static ?CacheItemPoolInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class Caches extends Implementation implements CachesContract
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class Caches extends Implementation implements CachesContract
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -88,6 +92,7 @@ final class Caches extends Implementation implements CachesContract
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?CacheItemPoolInterface
     {
         if (self::$using instanceof CacheItemPoolInterface) {
@@ -97,17 +102,20 @@ final class Caches extends Implementation implements CachesContract
         return Discover::cache();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::caches();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -118,6 +126,7 @@ final class Caches extends Implementation implements CachesContract
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?CacheItemPoolInterface
     {
         if (self::$using instanceof CacheItemPoolInterface) {
@@ -127,11 +136,13 @@ final class Caches extends Implementation implements CachesContract
         return Discover::cache(singleton: true);
     }
 
+    #[Override]
     public static function use(?CacheItemPoolInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?CacheItemPoolInterface
     {
         return self::$using;
