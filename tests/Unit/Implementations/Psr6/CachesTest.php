@@ -144,6 +144,7 @@ it('appends the candidates that need configuration in allCandidates()', function
         'cache/memcache-adapter',
         'psx/cache',
         'cache/mongodb-adapter',
+        'phpfastcache/phpfastcache',
     ]);
 });
 

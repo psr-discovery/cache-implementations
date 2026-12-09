@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 -   Support for [`beste/in-memory-cache`](https://github.com/beste/in-memory-cache-php) `^1.1`. Release 1.0 needs a clock passed to its constructor.
+-   Support for [`phpfastcache/phpfastcache`](https://github.com/TruCopilot/phpfastcache) `^9.2`, among the candidates that need configuration.
 
 ## [1.3.0] - 2026-12-08
 
