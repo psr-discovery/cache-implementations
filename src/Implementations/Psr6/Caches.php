@@ -201,7 +201,6 @@ final class Caches extends Implementation implements CachesContract
 
     public static function prefer(string $package): void
     {
-        self::$candidates ??= CandidatesCollection::create();
         parent::prefer($package);
         self::use(null);
     }
