@@ -44,7 +44,7 @@ The following implementations can be discovered, but require manual instantiatio
 -   [cache/redis-adapter](https://github.com/php-cache/redis-adapter) ^1.0 | ^2.0 | ^3.0
 -   [laminas/laminas-cache](https://github.com/laminas/laminas-cache) ^2.8 | ^3.0 | ^4.0
 -   [matthiasmullie/scrapbook](https://github.com/matthiasmullie/scrapbook) ^1.0
--   [neos/cache](https://github.com/neos/cache) ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0 | ^9.0
+-   [neos/cache](https://github.com/neos/cache) ^7.0 | ^8.0 | ^9.0
 -   [phpfastcache/phpfastcache](https://github.com/TruCopilot/phpfastcache) ^9.2
 -   [psx/cache](https://github.com/apioo/psx-cache) ^1.0
 -   [symfony/cache](https://github.com/symfony/cache) ^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0

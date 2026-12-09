@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   Support for [`beste/in-memory-cache`](https://github.com/beste/in-memory-cache-php) `^1.1`. Release 1.0 needs a clock passed to its constructor.
 -   Support for [`phpfastcache/phpfastcache`](https://github.com/TruCopilot/phpfastcache) `^9.2`, among the candidates that need configuration.
 
+### Changed
+
+-   `neos/cache` is supported at `^7.0 | ^8.0 | ^9.0` instead of `^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0 | ^9.0`. Release 4 has no PSR-6 pool, and releases 5 and 6 cannot be installed on PHP 8.2, which this package requires.
+
 ## [1.3.0] - 2026-12-08
 
 ### Added

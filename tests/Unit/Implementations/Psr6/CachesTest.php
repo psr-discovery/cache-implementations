@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Composer\Semver\Constraint\ConstraintInterface;
-use Composer\Semver\VersionParser;
+use Composer\Semver\{Semver, VersionParser};
 use Psr\Cache\CacheItemPoolInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
@@ -51,6 +51,16 @@ it('makes Discover::cache() return the instance passed to use()', function (): v
 
 it('keeps tedivm/stash buildable in allCandidates()', function (): void {
     expect(Caches::allCandidates()->get('tedivm/stash'))->toBe(Caches::candidates()->get('tedivm/stash'));
+});
+
+it('offers neos/cache only at the releases that implement PSR-6 and install on PHP 8.2', function (): void {
+    $version = Caches::allCandidates()->get('neos/cache')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('9.2.5', $version))->toBeTrue()
+        ->and(Semver::satisfies('7.0.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('6.3.21', $version))->toBeFalse()
+        ->and(Semver::satisfies('5.3.28', $version))->toBeFalse()
+        ->and(Semver::satisfies('4.0.2', $version))->toBeFalse();
 });
 
 it('adds to the list allCandidates() already returned', function (): void {

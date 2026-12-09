@@ -214,7 +214,7 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'neos/cache',
-            version: '^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0 | ^9.0',
+            version: '^7.0 | ^8.0 | ^9.0',
             builder: static fn (): null => null,
         ));
 
