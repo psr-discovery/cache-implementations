@@ -29,7 +29,7 @@ The following `psr/cache-implementation` implementations are discovered and inst
 -   [cache/apcu-adapter](https://github.com/php-cache/apcu-adapter) ^1.0
 -   [cache/array-adapter](https://github.com/php-cache/array-adapter) ^1.0
 -   [cache/void-adapter](https://github.com/php-cache/void-adapter) ^1.0
--   [tedivm/stash](https://github.com/tedious/Stash) ^0.14
+-   [tedivm/stash](https://github.com/tedious/Stash) ^0.16 | ^0.17 | ^0.18 | ^1.0
 
 The following implementations can be discovered, but require manual instantiation due to their configuration requirements:
 

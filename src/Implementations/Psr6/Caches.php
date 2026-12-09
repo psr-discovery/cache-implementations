@@ -66,7 +66,7 @@ final class Caches extends Implementation implements CachesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'tedivm/stash',
-            version: '^0.14',
+            version: '^0.16 | ^0.17 | ^0.18 | ^1.0',
             builder: static fn (string $class = '\Stash\Pool'): object => new $class(),
         ));
 

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   Require `psr-discovery/discovery` `^1.3`, which is what makes `Discover` honour `use()`.
 -   `Caches::singleton()` and `Discover::cache(singleton: true)` now return the same instance. Each used to keep its own.
 -   `add()`, `prefer()` and `set()` no longer clear an instance set with `use()`. It stays in use until `use(null)`.
+-   `tedivm/stash` is supported at `^0.16 | ^0.17 | ^0.18 | ^1.0` instead of `^0.14`. The older releases cannot be installed on PHP 8.2, which this package requires.
 
 ### Fixed
 
