@@ -14,21 +14,25 @@ The other five `*-implementations` repos share this layout, tooling and config f
 composer install
 composer test            # pest, phpstan, psalm, rector (dry run), phpcs (dry run), in that order
 composer pest            # tests only, random order
-composer pest:coverage   # needs pcov or xdebug
+composer pest:coverage   # fails below 100% line coverage; needs pcov or xdebug
+composer pest:mutate     # mutation testing, not part of composer test
 vendor/bin/pest tests/Unit/Implementations/Psr6/CachesTest.php
 vendor/bin/pest --filter "keeps the default candidates"
 composer phpstan         # level max + strict rules
 composer psalm           # errorLevel 1
 composer rector          # dry run; composer rector:fix applies
-composer phpcs           # dry run; composer phpcs:fix applies
+composer phpcs           # src and tests, dry run; composer phpcs:fix applies
 ```
 
 - Tests are in `tests/Unit/Implementations/Psr6/CachesTest.php`. The registry and `Discover` keep process-global static state and Pest runs in random order, so `beforeEach` resets both by reflection. Keep that when adding tests.
 - The implementations the registry can build are dev dependencies, so the suite runs the real builders. For each package in the `installed implementations` dataset, a test builds the candidate, prefers it, and expects `Discover::cache()` to return the same class. That fails for a wrong class name, a wrong constructor call, and a version range that excludes the installed release. Not covered this way: `psr-mock/cache-implementation`, which is not published; and the candidates that need configuration, which are never built.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
-- php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
-- CI (`.github/workflows/`) runs one workflow per tool on PRs and pushes to `1.x`, on PHP 8.2 only, plus `composer validate` and `composer normalize` (keep `composer.json` in normalized key order).
-- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Psalm crashes in two places in its own code (`ConstantTypeResolver::getLiteralTypeFromScalarValue()` meets an enum-valued class constant, and `ErrorHandler` turns deprecation notices into exceptions) and runs once both are patched in the gitignored `vendor/` copy. Rector cannot run at all: its bundled PHPStan phar is a fatal error on load. Treat CI as the reference for rector, and for psalm unless you patch it.
+- `mise.toml` pins PHP 8.2, the version CI lints and analyses on. Run `mise trust` once in this checkout.
+- php-cs-fixer formats `src/` and `tests/`. Rector, PHPStan and Psalm only look at `src/`.
+- `composer pest:coverage` fails below 100% line coverage. `composer pest:mutate` runs Pest's mutation testing and is not part of `composer test` or CI.
+- `phpunit.xml.dist` fails the run on a risky test and on a warning raised by this repo's own code. Pest 3 ignores PHPUnit's `failOnDeprecation`: a test that triggers a deprecation is counted as `deprecated` and the exit code stays 0. `vendor/bin/pest --display-deprecations` shows where each one comes from. On PHP 8.4 and newer, older releases of the implementations raise some.
+- CI (`.github/workflows/ci.yml`) runs on pull requests and pushes to `1.x`: the tests on PHP 8.2, 8.3, 8.4, 8.5 and 8.6, each with the lowest and the highest versions the constraints allow; then on PHP 8.2 the coverage minimum, PHPStan, Psalm, Rector, php-cs-fixer, `composer validate --strict` and `composer normalize --dry-run` (keep `composer.json` in normalized key order).
+- The dev tools are the newest majors that run on PHP 8.2: Pest 3 (PHPUnit 11), PHPStan 2, Psalm 7, Rector 2 and php-cs-fixer 3. Pest 4 needs PHP 8.3. Checked on PHP 8.6: pest, phpstan, psalm and rector work, and php-cs-fixer stops because it knows PHP syntax only up to 8.5 (`PHP_CS_FIXER_IGNORE_ENV=1` overrides that).
 
 ## Architecture
 
@@ -39,7 +43,7 @@ Two files hold everything: `src/Implementations/Psr6/Caches.php` (`final class C
 Registry API (shown for `Caches`):
 
 - `candidates()` lazily builds the ordered `CandidatesCollection` of implementations that can be constructed with no configuration. Order is priority: the first installed match wins. Mock libraries come first on purpose.
-- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). Here it adds 15 such entries (`symfony/cache`, `laminas/laminas-cache`, the `cache/*-adapter` family and others), far more than the 5 buildable ones. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
+- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn (): null => null`). Here it adds 15 such entries (`symfony/cache`, `laminas/laminas-cache`, the `cache/*-adapter` family and others), far more than the 5 buildable ones. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
 - `discover()`, `singleton()` and `discoveries()` delegate to `Discover::cache()`, `Discover::cache(singleton: true)` and `Discover::caches()` in the core, unless `use()` supplied an instance. The registry keeps no singleton of its own, so `Caches::singleton()` and `Discover::cache(singleton: true)` return the same object.
 - `add()`, `prefer()` and `set()` change the candidates collection and rebuild the `allCandidates()` list. They leave an instance set with `use()` in place.
 - `use(?CacheItemPoolInterface $instance)` pins an instance and `using()` returns it. `Discover::cache()` asks `using()` before it looks at any candidate, so the pinned instance is returned there too, with or without `singleton: true`. `use(null)` returns to discovery.
@@ -63,6 +67,6 @@ This is what nearly every change to this repo is.
 
 ## Conventions
 
-Enforced on `src/` by php-cs-fixer and rector, so run `composer phpcs:fix` instead of formatting by hand: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, and class members sorted alphabetically within their visibility group (a new method goes in alphabetical position, not at the end).
+Enforced by php-cs-fixer (`src/` and `tests/`) and rector (`src/`), so run `composer phpcs:fix` instead of formatting by hand: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, and class members sorted alphabetically within their visibility group (a new method goes in alphabetical position, not at the end). Static closures are not enforced in `tests/`, where Pest binds each test closure to the test case. Psalm reports a method that overrides or implements another without `#[Override]`.
 
 Commit subjects in the history use `feat:`, `fix:`, `chore:`, `docs:`, `change:` and `release: X.Y.Z`. `CHANGELOG.md` follows Keep a Changelog and credits the contributor and PR. Releases are tagged `X.Y.Z` on `1.x`.
