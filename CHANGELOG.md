@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 -   `Caches::prefer()` no longer discards the default candidates when it is the first call made to the registry.
 -   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
+-   `Caches::allCandidates()` listed `tedivm/stash` a second time with a builder that returns `null`, replacing the working entry. The duplicate is gone.
 
 ## [1.2.0] - 2024-12-05
 

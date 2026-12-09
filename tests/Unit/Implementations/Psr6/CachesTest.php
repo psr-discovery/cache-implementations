@@ -44,3 +44,7 @@ it('makes Discover::cache() return the instance passed to use()', function (): v
 
     expect(Discover::cache())->toBe($instance);
 });
+
+it('keeps tedivm/stash buildable in allCandidates()', function (): void {
+    expect(Caches::allCandidates()->get('tedivm/stash'))->toBe(Caches::candidates()->get('tedivm/stash'));
+});
