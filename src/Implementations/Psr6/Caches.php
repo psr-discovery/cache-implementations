@@ -17,15 +17,12 @@ final class Caches extends Implementation implements CachesContract
 
     private static ?CandidatesCollection   $extendedCandidates = null;
 
-    private static ?CacheItemPoolInterface $singleton = null;
-
     private static ?CacheItemPoolInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -109,7 +106,6 @@ final class Caches extends Implementation implements CachesContract
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -117,21 +113,22 @@ final class Caches extends Implementation implements CachesContract
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?CacheItemPoolInterface
     {
         if (self::$using instanceof CacheItemPoolInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::cache(singleton: true);
     }
 
     public static function use(?CacheItemPoolInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

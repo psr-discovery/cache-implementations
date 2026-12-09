@@ -12,14 +12,14 @@ beforeEach(function (): void {
     foreach ([Caches::class] as $registry) {
         $reflection = new ReflectionClass($registry);
 
-        foreach (['candidates', 'extendedCandidates', 'singleton', 'using'] as $property) {
+        foreach (['candidates', 'extendedCandidates', 'using'] as $property) {
             $reflection->getProperty($property)->setValue(null, null);
         }
     }
 
     $discover = new ReflectionClass(Discover::class);
 
-    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons'] as $property) {
+    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons', 'snapshots'] as $property) {
         $discover->getProperty($property)->setValue(null, []);
     }
 });
@@ -84,4 +84,23 @@ it('keeps the candidates that need configuration when set() is called', function
     Caches::set(CandidatesCollection::create());
 
     expect($all->has('symfony/cache'))->toBeTrue();
+});
+
+it('shares its singleton with Discover', function (): void {
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(CacheItemPoolInterface::class)),
+    ]));
+
+    expect(Caches::singleton())->toBe(Discover::cache(singleton: true));
+});
+
+it('keeps the instance passed to use() when its candidates change', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::use($instance);
+
+    Caches::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+    Caches::prefer('vendor/custom');
+    Caches::set(CandidatesCollection::create());
+
+    expect(Caches::using())->toBe($instance);
 });

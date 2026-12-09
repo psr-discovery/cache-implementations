@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 -   Require `psr-discovery/discovery` `^1.3`, which is what makes `Discover` honour `use()`.
+-   `Caches::singleton()` and `Discover::cache(singleton: true)` now return the same instance. Each used to keep its own.
+-   `add()`, `prefer()` and `set()` no longer clear an instance set with `use()`. It stays in use until `use(null)`.
 
 ### Fixed
 
