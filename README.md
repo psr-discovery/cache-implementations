@@ -26,28 +26,28 @@ Successful discovery requires the presence of a compatible implementation in the
 
 The following `psr/cache-implementation` implementations are discovered and instantiated automatically:
 
--   [cache/apcu-adapter](https://github.com/php-cache/apcu-adapter) ^1.0
--   [cache/array-adapter](https://github.com/php-cache/array-adapter) ^1.0
--   [cache/void-adapter](https://github.com/php-cache/void-adapter) ^1.0
+-   [cache/apcu-adapter](https://github.com/php-cache/apcu-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/array-adapter](https://github.com/php-cache/array-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/void-adapter](https://github.com/php-cache/void-adapter) ^1.0 | ^2.0 | ^3.0
 -   [tedivm/stash](https://github.com/tedious/Stash) ^0.16 | ^0.17 | ^0.18 | ^1.0
 
 The following implementations can be discovered, but require manual instantiation due to their configuration requirements:
 
 -   [apix/cache](https://github.com/apix/cache) ^1.2
--   [cache/chain-adapter](https://github.com/php-cache/chain-adapter) ^1.0
--   [cache/doctrine-adapter](https://github.com/php-cache/doctrine-adapter) ^1.0
--   [cache/filesystem-adapter](https://github.com/php-cache/filesystem-adapter) ^1.0
--   [cache/memcache-adapter](https://github.com/php-cache/memcache-adapter) ^1.0
--   [cache/memcached-adapter](https://github.com/php-cache/memcached-adapter) ^1.0
--   [cache/mongodb-adapter](https://github.com/php-cache/mongodb-adapter) ^1.0
--   [cache/predis-adapter](https://github.com/php-cache/predis-adapter) ^1.0
--   [cache/redis-adapter](https://github.com/php-cache/redis-adapter) ^1.0
+-   [cache/chain-adapter](https://github.com/php-cache/chain-adapter) ^1.0 | ^2.0
+-   [cache/doctrine-adapter](https://github.com/php-cache/doctrine-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/filesystem-adapter](https://github.com/php-cache/filesystem-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/memcache-adapter](https://github.com/php-cache/memcache-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/memcached-adapter](https://github.com/php-cache/memcached-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/mongodb-adapter](https://github.com/php-cache/mongodb-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/predis-adapter](https://github.com/php-cache/predis-adapter) ^1.0 | ^2.0 | ^3.0
+-   [cache/redis-adapter](https://github.com/php-cache/redis-adapter) ^1.0 | ^2.0 | ^3.0
 -   [laminas/laminas-cache](https://github.com/laminas/laminas-cache) ^2.8 | ^3.0 | ^4.0
 -   [matthiasmullie/scrapbook](https://github.com/matthiasmullie/scrapbook) ^1.0
--   [neos/cache](https://github.com/neos/cache) ^4.0 | ^ 5.0 | ^ 6.0 | ^ 7.0 | ^ 8.0
+-   [neos/cache](https://github.com/neos/cache) ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0 | ^9.0
 -   [psx/cache](https://github.com/apioo/psx-cache) ^1.0
--   [symfony/cache](https://github.com/symfony/cache) ^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0
--   [symfony/symfony](https://github.com/symfony/symfony) ^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0
+-   [symfony/cache](https://github.com/symfony/cache) ^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0
+-   [symfony/symfony](https://github.com/symfony/symfony) ^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0
 
 The following mock implementations are also available:
 

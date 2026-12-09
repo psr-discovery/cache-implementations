@@ -60,7 +60,7 @@ final class Caches extends Implementation implements CachesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'cache/array-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn (string $class = '\Cache\Adapter\PHPArray\ArrayCachePool'): object => new $class(),
         ));
 
@@ -72,13 +72,13 @@ final class Caches extends Implementation implements CachesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'cache/apcu-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn (string $class = '\Cache\Adapter\Apcu\ApcuCachePool'): object => new $class(),
         ));
 
         self::$candidates->add(CandidateEntity::create(
             package: 'cache/void-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn (string $class = '\Cache\Adapter\Void\VoidCachePool'): object => new $class(),
         ));
 
@@ -149,13 +149,13 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'symfony/cache',
-            version: '^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
+            version: '^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'symfony/symfony',
-            version: '^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0',
+            version: '^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0',
             builder: static fn () => null,
         ));
 
@@ -167,25 +167,25 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/filesystem-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/redis-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/predis-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/memcached-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
@@ -197,7 +197,7 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'neos/cache',
-            version: '^4.0 | ^5.0 | ^6.0| ^7.0| ^8.0',
+            version: '^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0 | ^9.0',
             builder: static fn () => null,
         ));
 
@@ -209,19 +209,19 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/chain-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/doctrine-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/memcache-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
 
@@ -233,7 +233,7 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'cache/mongodb-adapter',
-            version: '^1.0',
+            version: '^1.0 | ^2.0 | ^3.0',
             builder: static fn () => null,
         ));
     }

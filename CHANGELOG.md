@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 -   `Caches::using()` returns the instance set with `use()`, and `Discover::cache()` now returns that instance instead of ignoring it.
+-   Support for newer releases: the `cache/*-adapter` packages 2 and 3 (`cache/chain-adapter` 2), `symfony/cache` and `symfony/symfony` 8, and `neos/cache` 9.
 
 ### Changed
 
