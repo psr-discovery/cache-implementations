@@ -86,6 +86,12 @@ final class Caches extends Implementation implements CachesContract
             builder: static fn (string $class = '\Cache\Adapter\Void\VoidCachePool'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'beste/in-memory-cache',
+            version: '^1.1',
+            builder: static fn (string $class = '\Beste\Cache\InMemoryCache'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 

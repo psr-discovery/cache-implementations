@@ -112,6 +112,7 @@ dataset('installed implementations', [
     'tedivm/stash',
     'cache/apcu-adapter',
     'cache/void-adapter',
+    'beste/in-memory-cache',
 ]);
 
 it('lists its candidates in priority order', function (): void {
@@ -121,6 +122,7 @@ it('lists its candidates in priority order', function (): void {
         'tedivm/stash',
         'cache/apcu-adapter',
         'cache/void-adapter',
+        'beste/in-memory-cache',
     ]);
 });
 

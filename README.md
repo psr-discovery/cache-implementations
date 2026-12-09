@@ -25,6 +25,7 @@ Successful discovery requires the presence of a compatible implementation in the
 
 The following `psr/cache-implementation` implementations are discovered and instantiated automatically:
 
+-   [beste/in-memory-cache](https://github.com/beste/in-memory-cache-php) ^1.1
 -   [cache/apcu-adapter](https://github.com/php-cache/apcu-adapter) ^1.0 | ^2.0 | ^3.0
 -   [cache/array-adapter](https://github.com/php-cache/array-adapter) ^1.0 | ^2.0 | ^3.0
 -   [cache/void-adapter](https://github.com/php-cache/void-adapter) ^1.0 | ^2.0 | ^3.0
