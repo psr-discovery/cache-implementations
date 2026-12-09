@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Composer\Semver\Constraint\ConstraintInterface;
+use Composer\Semver\VersionParser;
 use Psr\Cache\CacheItemPoolInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
@@ -103,4 +105,140 @@ it('keeps the instance passed to use() when its candidates change', function ():
     Caches::set(CandidatesCollection::create());
 
     expect(Caches::using())->toBe($instance);
+});
+
+dataset('installed implementations', [
+    'cache/array-adapter',
+    'tedivm/stash',
+    'cache/apcu-adapter',
+    'cache/void-adapter',
+]);
+
+it('lists its candidates in priority order', function (): void {
+    expect(array_keys(Caches::candidates()->all()))->toBe([
+        'psr-mock/cache-implementation',
+        'cache/array-adapter',
+        'tedivm/stash',
+        'cache/apcu-adapter',
+        'cache/void-adapter',
+    ]);
+});
+
+it('appends the candidates that need configuration in allCandidates()', function (): void {
+    expect(array_keys(Caches::allCandidates()->all()))->toBe([
+        ...array_keys(Caches::candidates()->all()),
+        'symfony/cache',
+        'symfony/symfony',
+        'laminas/laminas-cache',
+        'cache/filesystem-adapter',
+        'cache/redis-adapter',
+        'cache/predis-adapter',
+        'cache/memcached-adapter',
+        'matthiasmullie/scrapbook',
+        'neos/cache',
+        'apix/cache',
+        'cache/chain-adapter',
+        'cache/doctrine-adapter',
+        'cache/memcache-adapter',
+        'psx/cache',
+        'cache/mongodb-adapter',
+    ]);
+});
+
+it('gives every candidate a version constraint Composer can parse', function (): void {
+    $parser = new VersionParser();
+
+    foreach (Caches::allCandidates()->all() as $candidate) {
+        expect($parser->parseConstraints($candidate->getVersion()))->toBeInstanceOf(ConstraintInterface::class);
+    }
+});
+
+it('discovers and builds each implementation installed for development', function (string $package): void {
+    $candidate = Caches::candidates()->get($package);
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    Caches::prefer($package);
+
+    expect($built)->toBeInstanceOf(CacheItemPoolInterface::class)
+        ->and(Discover::cache())->toBeInstanceOf($built::class);
+})->with('installed implementations');
+
+it('returns the same candidates collection on every call', function (): void {
+    expect(Caches::candidates())->toBe(Caches::candidates())
+        ->and(Caches::allCandidates())->toBe(Caches::allCandidates());
+});
+
+it('discovers a candidate passed to add() once it is preferred', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::add(CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance));
+    Caches::prefer('pestphp/pest');
+
+    expect(Caches::discover())->toBe($instance);
+});
+
+it('discovers only from the candidates passed to set()', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance),
+    ]));
+
+    expect(Caches::discover())->toBe($instance);
+});
+
+it('discovers nothing when no candidate is installed', function (): void {
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect(Caches::discover())->toBeNull()
+        ->and(Caches::singleton())->toBeNull();
+});
+
+it('builds a new instance on every discover() call', function (): void {
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(CacheItemPoolInterface::class)),
+    ]));
+
+    expect(Caches::discover())->toBeInstanceOf(CacheItemPoolInterface::class)->not->toBe(Caches::discover());
+});
+
+it('returns one instance from singleton()', function (): void {
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock(CacheItemPoolInterface::class)),
+    ]));
+
+    expect(Caches::singleton())->toBeInstanceOf(CacheItemPoolInterface::class)->toBe(Caches::singleton());
+});
+
+it('returns the instance passed to use() from discover() and singleton()', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::use($instance);
+
+    expect(Caches::discover())->toBe($instance)
+        ->and(Caches::singleton())->toBe($instance);
+});
+
+it('returns to discovery when use() is given null', function (): void {
+    $discovered = mock(CacheItemPoolInterface::class);
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $discovered),
+    ]));
+    Caches::use(mock(CacheItemPoolInterface::class));
+    Caches::use(null);
+
+    expect(Caches::using())->toBeNull()
+        ->and(Caches::discover())->toBe($discovered);
+});
+
+it('lists the installed candidates through discoveries()', function (): void {
+    Caches::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => new stdClass()),
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    $packages = array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), Caches::discoveries());
+
+    expect($packages)->toContain('pestphp/pest')->not->toContain('vendor/missing');
 });

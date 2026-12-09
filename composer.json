@@ -24,12 +24,16 @@
         "psr/cache": "^1.0 || ^2.0 || ^3.0"
     },
     "require-dev": {
+        "cache/apcu-adapter": "^1.0 || ^2.0 || ^3.0",
+        "cache/array-adapter": "^1.0 || ^2.0 || ^3.0",
+        "cache/void-adapter": "^1.0 || ^2.0 || ^3.0",
         "friendsofphp/php-cs-fixer": "^3.14",
         "mockery/mockery": "^1.5",
         "pestphp/pest": "^2.0",
         "phpstan/phpstan": "^1.10",
         "phpstan/phpstan-strict-rules": "^1.5",
         "rector/rector": "^0.15",
+        "tedivm/stash": "^0.16 || ^0.17 || ^0.18 || ^1.0",
         "vimeo/psalm": "^5.8",
         "wikimedia/composer-merge-plugin": "^2.0"
     },
