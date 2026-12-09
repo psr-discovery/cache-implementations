@@ -65,4 +65,9 @@ interface CachesContract extends ImplementationContract
      * @param ?CacheItemPoolInterface $instance
      */
     public static function use(?CacheItemPoolInterface $instance): void;
+
+    /**
+     * Return the instance set with use(), or null when none is set.
+     */
+    public static function using(): ?CacheItemPoolInterface;
 }

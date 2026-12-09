@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+-   `Caches::using()` returns the instance set with `use()`, and `Discover::cache()` now returns that instance instead of ignoring it.
+
+### Changed
+
+-   Require `psr-discovery/discovery` `^1.3`, which is what makes `Discover` honour `use()`.
+
 ### Fixed
 
 -   `Caches::prefer()` no longer discards the default candidates when it is the first call made to the registry.
+-   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
 
 ## [1.2.0] - 2024-12-05
 

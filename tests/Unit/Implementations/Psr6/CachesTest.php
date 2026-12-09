@@ -30,3 +30,17 @@ it('keeps the default candidates when prefer() is the first call', function (): 
     expect($packages[0] ?? null)->toBe('cache/void-adapter');
     expect($packages)->toContain('cache/array-adapter');
 });
+
+it('reports the instance passed to use() through using()', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::use($instance);
+
+    expect(Caches::using())->toBe($instance);
+});
+
+it('makes Discover::cache() return the instance passed to use()', function (): void {
+    $instance = mock(CacheItemPoolInterface::class);
+    Caches::use($instance);
+
+    expect(Discover::cache())->toBe($instance);
+});

@@ -226,4 +226,9 @@ final class Caches extends Implementation implements CachesContract
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?CacheItemPoolInterface
+    {
+        return self::$using;
+    }
 }
