@@ -1,6 +1,6 @@
 {
     "name": "psr-discovery/cache-implementations",
-    "description": "Lightweight library that discovers available PSR-6 Cache implementations by searching for a list of well-known classes that implement the relevant interface, and returns an instance of the first one that is found.",
+    "description": "Lightweight library that discovers available PSR-6 Cache implementations by searching for a list of well-known packages that implement the relevant interface, and returns an instance of the first one that is found.",
     "license": "MIT",
     "type": "library",
     "keywords": [
