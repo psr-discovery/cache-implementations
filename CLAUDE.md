@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`psr-discovery/cache-implementations` is the PSR-6 (Cache) candidate registry of the [PSR Discovery](https://github.com/psr-discovery) suite: an ordered list of known `psr/cache-implementation` packages, each with a version constraint and a closure that builds it. It holds no discovery logic. The engine (`PsrDiscovery\Discover`, `CandidatesCollection`, `CandidateEntity`, the abstract `Implementation`) lives in the separate `psr-discovery/discovery` repo, required here as `^1.0` and read from `vendor/psr-discovery/discovery`.
+`psr-discovery/cache-implementations` is the PSR-6 (Cache) candidate registry of the [PSR Discovery](https://github.com/psr-discovery) suite: an ordered list of known `psr/cache-implementation` packages, each with a version constraint and a closure that builds it. It holds no discovery logic. The engine (`PsrDiscovery\Discover`, `CandidatesCollection`, `CandidateEntity`, the abstract `Implementation`) lives in the separate `psr-discovery/discovery` repo, required here as `^1.3` and read from `vendor/psr-discovery/discovery`.
 
 The other five `*-implementations` repos share this layout, tooling and config file for file. `psr-discovery/all` is a metapackage that requires all six.
 
@@ -24,10 +24,11 @@ composer phpcs           # dry run; composer phpcs:fix applies
 ```
 
 - Tests are in `tests/Unit/Implementations/Psr6/CachesTest.php`. The registry and `Discover` keep process-global static state and Pest runs in random order, so `beforeEach` resets both by reflection. Keep that when adding tests.
+- The implementations the registry can build are dev dependencies, so the suite runs the real builders. For each package in the `installed implementations` dataset, a test builds the candidate, prefers it, and expects `Discover::cache()` to return the same class. That fails for a wrong class name, a wrong constructor call, and a version range that excludes the installed release. Not covered this way: `psr-mock/cache-implementation`, which is not published; and the candidates that need configuration, which are never built.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
 - CI (`.github/workflows/`) runs one workflow per tool on PRs and pushes to `1.x`, on PHP 8.2 only, plus `composer validate` and `composer normalize` (keep `composer.json` in normalized key order).
-- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), psalm and rector crash inside vendor code, and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Treat CI as the reference for psalm and rector.
+- The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Psalm crashes in two places in its own code (`ConstantTypeResolver::getLiteralTypeFromScalarValue()` meets an enum-valued class constant, and `ErrorHandler` turns deprecation notices into exceptions) and runs once both are patched in the gitignored `vendor/` copy. Rector cannot run at all: its bundled PHPStan phar is a fatal error on load. Treat CI as the reference for rector, and for psalm unless you patch it.
 
 ## Architecture
 
@@ -38,15 +39,15 @@ Two files hold everything: `src/Implementations/Psr6/Caches.php` (`final class C
 Registry API (shown for `Caches`):
 
 - `candidates()` lazily builds the ordered `CandidatesCollection` of implementations that can be constructed with no configuration. Order is priority: the first installed match wins. Mock libraries come first on purpose.
-- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). Here it adds 16 such entries (`symfony/cache`, `laminas/laminas-cache`, the `cache/*-adapter` family and others), far more than the 5 buildable ones. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
-- `discover()`, `singleton()` and `discoveries()` delegate to `Discover::cache()` and `Discover::caches()` in the core, unless `use()` supplied an instance.
-- `add()`, `prefer()` and `set()` change the candidates collection, rebuild the `allCandidates()` list, then call `use(null)` to drop the cached instance.
+- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). Here it adds 15 such entries (`symfony/cache`, `laminas/laminas-cache`, the `cache/*-adapter` family and others), far more than the 5 buildable ones. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
+- `discover()`, `singleton()` and `discoveries()` delegate to `Discover::cache()`, `Discover::cache(singleton: true)` and `Discover::caches()` in the core, unless `use()` supplied an instance. The registry keeps no singleton of its own, so `Caches::singleton()` and `Discover::cache(singleton: true)` return the same object.
+- `add()`, `prefer()` and `set()` change the candidates collection and rebuild the `allCandidates()` list. They leave an instance set with `use()` in place.
 - `use(?CacheItemPoolInterface $instance)` pins an instance and `using()` returns it. `Discover::cache()` asks `using()` before it looks at any candidate, so the pinned instance is returned there too, with or without `singleton: true`. `use(null)` returns to discovery.
 
 What the core does with this class, and what follows from it:
 
 - `Discover` finds the registry through the hard-coded string `'\PsrDiscovery\Implementations\Psr6\Caches'` and calls `using()`, `candidates()` and `allCandidates()` on it. Renaming the class, its namespace or those methods makes discovery throw `SupportPackageNotFoundException` until `discovery` is changed and released too.
-- A candidate matches when `Composer\InstalledVersions::satisfies()` accepts its package name and constraint. The implementation class itself is never checked, and builders name it as a string default (`string $class = '\Vendor\Client'`) so nothing needs it installed. No test or analyser will catch a wrong class name or constructor argument in a builder: verify them against the upstream package.
+- A candidate matches when `Composer\InstalledVersions::satisfies()` accepts its package name and constraint. The implementation class itself is never checked, and builders name it as a string default (`string $class = '\Vendor\Client'`) so nothing needs it installed. The analysers cannot see a wrong class name or constructor argument in a builder. The `installed implementations` tests can, but only for packages in `require-dev`; for anything else, check the upstream source at the lowest and the highest version of the range.
 - `CandidatesCollection` is keyed by package name. Adding a second entry for the same package replaces the first, so two version ranges of one package cannot map to different classes.
 - `Discover` remembers the matched candidate per interface until the candidate list changes. A `prefer()`, `add()` or `set()` made after a discovery takes effect on the next `Discover::cache()` call and replaces its singleton.
 - `Discover` also keeps the collection object it first received. A test that resets only the registry's private statics changes what `Caches::candidates()` returns but not what `Discover` iterates, and tests run in random order. That is why `beforeEach` here resets `Discover`'s statics too.
@@ -58,6 +59,7 @@ This is what nearly every change to this repo is.
 1. Add or edit a `CandidateEntity::create(package:, version:, builder:)` call in `candidates()` (constructible with no configuration) or `refreshExtendedCandidates()` (needs configuration, builder returns null; these are what `allCandidates()` adds to `candidates()`). Position sets priority. Constraints are written `'^5.0 | ^6.0 | ^7.0'`.
 2. Builders follow `static fn (string $class = '\Vendor\Class'): object => new $class()`, passing constructor dependencies as named arguments when needed.
 3. Update the "Implementations" lists in `README.md` and add a `CHANGELOG.md` entry.
+4. Update the expected package lists in the "priority order" and `allCandidates()` tests. If the package can be installed next to the others, also add it to `require-dev` with the same range (written with `||`, as `composer normalize` wants) and to the `installed implementations` dataset.
 
 ## Conventions
 
