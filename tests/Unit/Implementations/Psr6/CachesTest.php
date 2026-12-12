@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Cache\Adapter\PHPArray\ArrayCachePool;
 use Composer\Semver\Constraint\ConstraintInterface;
 use Composer\Semver\{Semver, VersionParser};
 use Psr\Cache\CacheItemPoolInterface;
@@ -120,10 +121,22 @@ it('keeps the instance passed to use() when its candidates change', function ():
 dataset('installed implementations', [
     'cache/array-adapter',
     'tedivm/stash',
-    'cache/apcu-adapter',
+    ...(\extension_loaded('apcu') ? ['cache/apcu-adapter'] : []),
     'cache/void-adapter',
     'beste/in-memory-cache',
 ]);
+
+it('passes over cache/apcu-adapter when the APCu extension is not loaded', function (): void {
+    Caches::prefer('cache/apcu-adapter');
+
+    expect(Discover::cache())->toBeInstanceOf(ArrayCachePool::class);
+})->skip(\extension_loaded('apcu'), 'The APCu extension is loaded.');
+
+it('lists cache/apcu-adapter whether or not the APCu extension is loaded', function (): void {
+    $packages = array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), Discover::caches());
+
+    expect($packages)->toContain('cache/apcu-adapter');
+});
 
 it('lists its candidates in priority order', function (): void {
     expect(array_keys(Caches::candidates()->all()))->toBe([

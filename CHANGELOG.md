@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+-   `cache/apcu-adapter` is no longer built when the APCu extension is not loaded. `Discover::cache()` returned a pool whose first `save()` failed with `Call to undefined function apcu_store()`; it now moves on to the next candidate. `Discover::caches()` still lists the package.
+
 ## [1.4.0] - 2026-12-09
 
 ### Added

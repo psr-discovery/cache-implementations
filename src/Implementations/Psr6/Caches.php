@@ -11,6 +11,9 @@ use PsrDiscovery\Contracts\Implementations\Psr6\CachesContract;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Implementation;
+use RuntimeException;
+
+use function extension_loaded;
 
 final class Caches extends Implementation implements CachesContract
 {
@@ -77,7 +80,7 @@ final class Caches extends Implementation implements CachesContract
         self::$candidates->add(CandidateEntity::create(
             package: 'cache/apcu-adapter',
             version: '^1.0 | ^2.0 | ^3.0',
-            builder: static fn (string $class = '\Cache\Adapter\Apcu\ApcuCachePool'): object => new $class(),
+            builder: static fn (string $class = '\Cache\Adapter\Apcu\ApcuCachePool'): object => extension_loaded('apcu') ? new $class() : throw new RuntimeException('cache/apcu-adapter needs the APCu extension.'),
         ));
 
         self::$candidates->add(CandidateEntity::create(
