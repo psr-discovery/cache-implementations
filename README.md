@@ -50,10 +50,6 @@ The following implementations can be discovered, but require manual instantiatio
 -   [symfony/cache](https://github.com/symfony/cache) ^3.1 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0
 -   [symfony/symfony](https://github.com/symfony/symfony) ^3.1.4 | ^4.0 | ^5.0 | ^6.0 | ^7.0 | ^8.0
 
-The following mock implementations are also available:
-
--   [psr-mock/cache-implementation](https://github.com/psr-mock/cache-implementation) ^1.0
-
 If [a particular implementation](https://packagist.org/providers/psr/cache-implementation) is missing that you'd like to see, please open a pull request adding support.
 
 ## Installation
@@ -128,6 +124,8 @@ $cache2 = Discover::cache(singleton: true);
 This library will give priority to searching for a known, available mocking library before searching for a real implementation. This is to allow for easier testing of code that uses this library.
 
 The expectation is that these mocking libraries will always be installed as development dependencies, and therefore if they are available, they are intended to be used.
+
+No PSR-6 mocking library is supported yet. Support for one from [psr-mock](https://github.com/psr-mock) is planned.
 
 ## Preferring an Implementation
 

@@ -140,7 +140,6 @@ it('lists cache/apcu-adapter whether or not the APCu extension is loaded', funct
 
 it('lists its candidates in priority order', function (): void {
     expect(array_keys(Caches::candidates()->all()))->toBe([
-        'psr-mock/cache-implementation',
         'cache/array-adapter',
         'tedivm/stash',
         'cache/apcu-adapter',

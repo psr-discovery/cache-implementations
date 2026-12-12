@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Removed
+
+-   The candidate for `psr-mock/cache-implementation`. No package of that name has been published, so it never matched. It returns when the package exists.
+
 ### Fixed
 
 -   `cache/apcu-adapter` is no longer built when the APCu extension is not loaded. `Discover::cache()` returned a pool whose first `save()` failed with `Call to undefined function apcu_store()`; it now moves on to the next candidate. `Discover::caches()` still lists the package.

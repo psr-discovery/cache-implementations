@@ -59,11 +59,7 @@ final class Caches extends Implementation implements CachesContract
 
         self::$candidates = CandidatesCollection::create();
 
-        self::$candidates->add(CandidateEntity::create(
-            package: 'psr-mock/cache-implementation',
-            version: '^1.0',
-            builder: static fn (string $class = '\PsrMock\Psr6\Cache'): object => new $class(),
-        ));
+        // psr-mock/cache-implementation is not published yet. Its candidate goes here, ahead of the others, when it is.
 
         self::$candidates->add(CandidateEntity::create(
             package: 'cache/array-adapter',
