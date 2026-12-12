@@ -63,13 +63,17 @@ composer require psr-discovery/cache-implementations
 ```php
 use PsrDiscovery\Discover;
 
-// Return an instance of the first discovered PSR-6 Cache implementation.
+// Return an instance of the first discovered PSR-6 Cache implementation, or null.
 $cache = Discover::cache();
 
-$item = $cache->getItem('foo');
-$item->set('bar');
-$cache->save($item);
+if ($cache !== null) {
+    $item = $cache->getItem('foo');
+    $item->set('bar');
+    $cache->save($item);
+}
 ```
+
+Most cache libraries need configuration, such as a directory or a connection, and are not instantiated for you. When only such libraries are installed, as in a Laravel or Symfony application, `Discover::cache()` returns `null`. See [Handling Failures](#handling-failures).
 
 You can also use `Discover::caches()` to retrieve an array with all discovered implementations. This is useful if you want to support implementations that can't be instantiated without configuration.
 
