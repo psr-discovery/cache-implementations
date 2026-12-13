@@ -177,7 +177,7 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'laminas/laminas-cache',
-            version: '^2.8 | ^3.0 | ^4.0',
+            version: '^3.0 | ^4.0',
             builder: static fn (): null => null,
         ));
 
