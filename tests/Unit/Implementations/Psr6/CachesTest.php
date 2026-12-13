@@ -54,6 +54,14 @@ it('keeps tedivm/stash buildable in allCandidates()', function (): void {
     expect(Caches::allCandidates()->get('tedivm/stash'))->toBe(Caches::candidates()->get('tedivm/stash'));
 });
 
+it('offers laminas/laminas-cache only at the releases that install on PHP 8.2', function (): void {
+    $version = Caches::allCandidates()->get('laminas/laminas-cache')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('3.0.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('4.4.1', $version))->toBeTrue()
+        ->and(Semver::satisfies('2.13.2', $version))->toBeFalse();
+});
+
 it('offers neos/cache only at the releases that implement PSR-6 and install on PHP 8.2', function (): void {
     $version = Caches::allCandidates()->get('neos/cache')?->getVersion() ?? '';
 
