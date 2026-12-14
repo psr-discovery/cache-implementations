@@ -62,6 +62,14 @@ it('offers laminas/laminas-cache only at the releases that install on PHP 8.2', 
         ->and(Semver::satisfies('2.13.2', $version))->toBeFalse();
 });
 
+it('lists phpfastcache/phpfastcache from 9.0', function (): void {
+    $version = Caches::allCandidates()->get('phpfastcache/phpfastcache')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('9.0.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('9.2.4', $version))->toBeTrue()
+        ->and(Semver::satisfies('8.1.4', $version))->toBeFalse();
+});
+
 it('offers neos/cache only at the releases that implement PSR-6 and install on PHP 8.2', function (): void {
     $version = Caches::allCandidates()->get('neos/cache')?->getVersion() ?? '';
 

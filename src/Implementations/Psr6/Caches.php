@@ -255,7 +255,7 @@ final class Caches extends Implementation implements CachesContract
 
         $extendedCandidates->add(CandidateEntity::create(
             package: 'phpfastcache/phpfastcache',
-            version: '^9.2',
+            version: '^9.0',
             builder: static fn (): null => null,
         ));
     }
